@@ -109,6 +109,9 @@ export async function runSupervisorAgent(
   ragContext?: string,
 ): Promise<AgentPlan> {
   const homeCurrency = String(userProfile?.homeCurrency ?? "GBP");
+  const profileSummary = userProfile
+    ? `User profile summary:\n- Available liquidity: ${userProfile.availableLiquidity ?? "unknown"} ${userProfile.homeCurrency}\n- Monthly income: ${userProfile.monthlyIncome ?? "unknown"} ${userProfile.homeCurrency}\n- Monthly expenses: ${userProfile.monthlyExpenses ?? "unknown"} ${userProfile.homeCurrency}\n- Net monthly surplus: ${userProfile.netMonthlySurplus ?? "unknown"} ${userProfile.homeCurrency}\n- User name: ${userProfile.userName ?? "unknown"}\n\n`
+    : "No structured user profile is available.\n\n";
 
   // Pass ONLY user turns to the supervisor — the assistant's previous responses are outputs, not ground truth.
   // Feeding assistant history back in causes the LLM to anchor on whatever the assistant said before
@@ -128,6 +131,7 @@ export async function runSupervisorAgent(
     {
       role: "user",
       content:
+        profileSummary +
         (ragContext ? `Relevant context:\n${ragContext}\n\n` : "") +
         `User's home currency: ${homeCurrency}${historyText}\n\nCurrent message: "${safeUserMessage}"`,
     },
